@@ -1,0 +1,125 @@
+<div class="container">
+  <h1>{{ title }}</h1>
+
+  <!-- Mensagens -->
+  <div *ngIf="successMessage" class="alert alert-success">
+    {{ successMessage }}
+  </div>
+  <div *ngIf="errorMessage" class="alert alert-error">
+    {{ errorMessage }}
+  </div>
+
+  <!-- Botões de ação -->
+  <div class="card">
+    <button class="btn btn-primary" (click)="openCreateModal()">Novo Benefício</button>
+    <button class="btn btn-success" (click)="openTransferModal()" style="margin-left: 10px;">Transferir Valor</button>
+  </div>
+
+  <!-- Tabela de benefícios -->
+  <div class="card">
+    <h2>Lista de Benefícios</h2>
+    <table class="table">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>Nome</th>
+          <th>Descrição</th>
+          <th>Valor</th>
+          <th>Status</th>
+          <th>Ações</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let beneficio of beneficios">
+          <td>{{ beneficio.id }}</td>
+          <td>{{ beneficio.nome }}</td>
+          <td>{{ beneficio.descricao }}</td>
+          <td>{{ formatCurrency(beneficio.valor) }}</td>
+          <td>{{ beneficio.ativo ? 'Ativo' : 'Inativo' }}</td>
+          <td>
+            <button class="btn btn-primary" (click)="openEditModal(beneficio)" style="margin-right: 5px;">Editar</button>
+            <button class="btn btn-danger" (click)="deleteBeneficio(beneficio.id!)">Remover</button>
+          </td>
+        </tr>
+        <tr *ngIf="beneficios.length === 0">
+          <td colspan="6" style="text-align: center;">Nenhum benefício cadastrado</td>
+        </tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Modal de criação/edição -->
+<div class="modal" [class.show]="showModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>{{ isEditMode ? 'Editar Benefício' : 'Novo Benefício' }}</h2>
+      <span class="close" (click)="closeModal()">&times;</span>
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+    <form>
+      <div class="form-group">
+        <label>Nome *</label>
+        <input type="text" [(ngModel)]="formBeneficio.nome" name="nome" required>
+      </div>
+      <div class="form-group">
+        <label>Descrição</label>
+        <textarea [(ngModel)]="formBeneficio.descricao" name="descricao" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label>Valor *</label>
+        <input type="number" step="0.01" [(ngModel)]="formBeneficio.valor" name="valor" required>
+      </div>
+      <div class="form-group">
+        <label>
+          <input type="checkbox" [(ngModel)]="formBeneficio.ativo" name="ativo">
+          Ativo
+        </label>
+      </div>
+      <div style="text-align: right; margin-top: 20px;">
+        <button type="button" class="btn" (click)="closeModal()" style="margin-right: 10px;">Cancelar</button>
+        <button type="button" class="btn btn-primary" (click)="saveBeneficio()">Salvar</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Modal de transferência -->
+<div class="modal" [class.show]="showTransferModal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2>Transferir Valor entre Benefícios</h2>
+      <span class="close" (click)="closeModal()">&times;</span>
+    </div>
+    <div *ngIf="errorMessage" class="alert alert-error">
+      {{ errorMessage }}
+    </div>
+    <form>
+      <div class="form-group">
+        <label>Benefício de Origem *</label>
+        <select [(ngModel)]="transferForm.fromId" name="fromId" required>
+          <option [value]="null">Selecione...</option>
+          <option *ngFor="let b of beneficios" [value]="b.id">{{ b.nome }} - {{ formatCurrency(b.valor) }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Benefício de Destino *</label>
+        <select [(ngModel)]="transferForm.toId" name="toId" required>
+          <option [value]="null">Selecione...</option>
+          <option *ngFor="let b of beneficios" [value]="b.id">{{ b.nome }} - {{ formatCurrency(b.valor) }}</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Valor a Transferir *</label>
+        <input type="number" step="0.01" [(ngModel)]="transferForm.amount" name="amount" required>
+      </div>
+      <div style="text-align: right; margin-top: 20px;">
+        <button type="button" class="btn" (click)="closeModal()" style="margin-right: 10px;">Cancelar</button>
+        <button type="button" class="btn btn-success" (click)="executeTransfer()">Transferir</button>
+      </div>
+    </form>
+  </div>
+</div>
+
