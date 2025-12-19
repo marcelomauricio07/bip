@@ -169,7 +169,30 @@ export class AppComponent implements OnInit {
         this.loadBeneficios();
       },
       error: (error) => {
-        this.errorMessage = error.error?.message || 'Erro ao realizar transferência';
+        // Tenta obter a mensagem do backend (que vem no campo 'message' do ErrorResponse)
+        // O Angular HttpClient em caso de erro HTTP coloca o body da resposta em error.error
+        let errorMessage = 'Erro ao realizar transferência';
+        
+        if (error.error) {
+          // Se error.error for um objeto (JSON parseado)
+          if (typeof error.error === 'object' && error.error.message) {
+            errorMessage = error.error.message;
+          } 
+          // Se error.error for uma string (JSON não parseado)
+          else if (typeof error.error === 'string') {
+            try {
+              const parsed = JSON.parse(error.error);
+              errorMessage = parsed.message || errorMessage;
+            } catch (e) {
+              errorMessage = error.error;
+            }
+          }
+        } else if (error.message) {
+          errorMessage = error.message;
+        }
+        
+        this.errorMessage = errorMessage;
+        console.error('Erro na transferência:', error);
       }
     });
   }

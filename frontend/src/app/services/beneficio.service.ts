@@ -31,10 +31,8 @@ export class BeneficioService {
     return this.http.delete<void>(`${this.apiUrl}/${id}`);
   }
 
-  transfer(request: TransferRequest): Observable<string> {
-    return this.http.post<string>(`${this.apiUrl}/transfer`, request, {
-      responseType: 'text' as 'json'
-    });
+  transfer(request: TransferRequest): Observable<void> {
+    return this.http.post<void>(`${this.apiUrl}/transfer`, request);
   }
 }
 
